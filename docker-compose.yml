@@ -1,0 +1,38 @@
+version: "3.9"
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: scheduler-poc-mysql
+    environment:
+      MYSQL_DATABASE: scheduler_poc
+      MYSQL_USER: scheduler
+      MYSQL_PASSWORD: scheduler
+      MYSQL_ROOT_PASSWORD: root
+    ports:
+      - "3306:3306"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "scheduler", "-pscheduler"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+  ftp:
+    image: fauria/vsftpd
+    container_name: scheduler-poc-ftp
+    environment:
+      FTP_USER: scheduler
+      FTP_PASS: scheduler
+      REVERSE_LOOKUP_ENABLE: "NO"
+      PASV_ADDRESS: 127.0.0.1
+      PASV_MIN_PORT: 21100
+      PASV_MAX_PORT: 21110
+    ports:
+      - "21:21"
+      - "21100-21110:21100-21110"
+    volumes:
+      - ./ftp-data:/home/vsftpd/scheduler
+
+volumes:
+  mysql_data:
