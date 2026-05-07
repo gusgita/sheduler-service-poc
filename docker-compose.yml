@@ -1,4 +1,3 @@
-version: "3.9"
 services:
   mysql:
     image: mysql:8.4
@@ -33,6 +32,66 @@ services:
       - "21100-21110:21100-21110"
     volumes:
       - ./ftp-data:/home/vsftpd/scheduler
+
+  eureka-server:
+    build:
+      context: .
+      dockerfile: eureka-server/Dockerfile
+    ports:
+      - "8761:8761"
+    depends_on:
+      - mysql
+
+  admin-server:
+    build:
+      context: .
+      dockerfile: admin-server/Dockerfile
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+    ports:
+      - "8090:8090"
+    depends_on:
+      - eureka-server
+
+  batch-service:
+    build:
+      context: .
+      dockerfile: batch-service/Dockerfile
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+    ports:
+      - "8081:8081"
+    depends_on:
+      - mysql
+      - eureka-server
+      - admin-server
+
+  scheduler-service:
+    build:
+      context: .
+      dockerfile: scheduler-service/Dockerfile
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+    ports:
+      - "8080:8080"
+    depends_on:
+      - mysql
+      - ftp
+      - batch-service
+      - eureka-server
+      - admin-server
+
+  api-gateway:
+    build:
+      context: .
+      dockerfile: api-gateway/Dockerfile
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+    ports:
+      - "8000:8000"
+    depends_on:
+      - eureka-server
+      - admin-server
 
 volumes:
   mysql_data:

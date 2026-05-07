@@ -1,0 +1,2 @@
+spring.boot.admin.client:
+  url: http://admin-server:8090

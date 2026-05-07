@@ -1,0 +1,19 @@
+spring:
+  datasource:
+    url: jdbc:mysql://mysql:3306/scheduler_poc?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+    username: scheduler
+    password: scheduler
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://eureka-server:8761/eureka/
+
+app:
+  batch-service:
+    base-url: http://batch-service
+  customer-staging-ftp:
+    host: ftp
+
+spring.boot.admin.client:
+  url: http://admin-server:8090

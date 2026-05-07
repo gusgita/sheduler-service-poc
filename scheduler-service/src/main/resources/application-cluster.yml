@@ -1,0 +1,11 @@
+spring:
+  jpa:
+    hibernate:
+      ddl-auto: validate
+  quartz:
+    jdbc:
+      initialize-schema: never
+
+app:
+  batch-service:
+    base-url: http://batch-service

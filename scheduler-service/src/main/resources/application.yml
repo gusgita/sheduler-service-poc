@@ -1,0 +1,85 @@
+spring:
+  application:
+    name: scheduler-service
+  profiles:
+    default: local
+  datasource:
+    url: jdbc:mysql://localhost:3306/scheduler_poc?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+    username: scheduler
+    password: scheduler
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      minimum-idle: 10
+      maximum-pool-size: 30
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+  flyway:
+    enabled: false
+  quartz:
+    job-store-type: jdbc
+    jdbc:
+      initialize-schema: always
+    properties:
+      org.quartz.scheduler.instanceName: SchedulerPocQuartz
+      org.quartz.scheduler.instanceId: AUTO
+      org.quartz.threadPool.threadCount: 15
+      org.quartz.jobStore.class: org.springframework.scheduling.quartz.LocalDataSourceJobStore
+      org.quartz.jobStore.driverDelegateClass: org.quartz.impl.jdbcjobstore.StdJDBCDelegate
+      org.quartz.jobStore.isClustered: true
+      org.quartz.jobStore.clusterCheckinInterval: 10000
+      org.quartz.jobStore.useProperties: false
+      org.quartz.jobStore.misfireThreshold: 60000
+      org.quartz.scheduler.batchTriggerAcquisitionMaxCount: 25
+
+server:
+  port: 8080
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+logging:
+  level:
+    root: INFO
+    com.bpm.scheduler: INFO
+
+app:
+  batch-service:
+    base-url: http://batch-service
+  customer-staging-ftp:
+    host: localhost
+    port: 21
+    username: scheduler
+    password: scheduler
+    has-header: true
+    delimiter: '\t'
+    birthday-format: yyyy-MM-dd
+    chunk-size: 1000
+    download-threads: 4
+    archive-dir: archive
+  jobs:
+    dataValidationJob:
+      job-class: com.bpm.scheduler.quartz.DataValidationQuartzJob
+      trigger-type: simple
+      interval-seconds: 120
+      job-data:
+        validationType: CUSTOMER_DATA
+
+spring.boot.admin.client:
+  url: http://localhost:8090
